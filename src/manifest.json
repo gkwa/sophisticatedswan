@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Sophisticatedswan",
+  "version": "1.0.0",
+  "description": "Vim-style keyboard navigation for multi-product selection",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Sophisticatedswan Help"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.target.com/*", "*://*.wholefoodsmarket.com/*", "*://*.amazon.com/*", "*://seattle.lamsseafood.com/*", "*://*.safeway.com/*", "*://*.qfc.com/*", "*://*.fredmeyer.com/*", "*://*.hmart.com/*", "*://*.instacart.com/*", "*://*.traderjoes.com/*", "*://*.walmart.com/*", "*://*.chefstore.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

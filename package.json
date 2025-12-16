@@ -1,0 +1,21 @@
+{
+  "name": "sophisticatedswan",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Chrome extension for vim-style multi-product selection",
+  "scripts": {
+    "build": "shx rm -rf dist && shx mkdir -p dist && pnpm run build:all && pnpm run copy:assets",
+    "build:all": "pnpm run build:content && pnpm run build:popup",
+    "build:content": "vite build --config vite.content.config.ts",
+    "build:popup": "vite build --config vite.popup.config.ts",
+    "copy:assets": "shx cp src/manifest.json src/popup/popup.html src/popup/popup.css dist/",
+    "dev": "pnpm run build && pnpm run build:content -- --watch"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.323",
+    "shx": "^0.3.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vite-plugin-checker": "^0.9.1"
+  }
+}

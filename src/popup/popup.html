@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Sophisticatedswan</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Sophisticatedswan</h1>
+
+      <div class="section">
+        <h2>Settings</h2>
+        <div class="field">
+          <label for="endpoint">POST Endpoint</label>
+          <input type="url" id="endpoint" placeholder="http://127.0.0.1:8000/products" />
+        </div>
+        <div class="field">
+          <label>
+            <input type="checkbox" id="enabled" />
+            Enable HTTP POST
+          </label>
+        </div>
+        <button id="save">Save</button>
+        <div id="status"></div>
+      </div>
+
+      <div class="section">
+        <h2>Keyboard Reference</h2>
+
+        <h3>Navigation</h3>
+        <ul>
+          <li><kbd>h</kbd>, <kbd>k</kbd> - Previous product</li>
+          <li><kbd>j</kbd>, <kbd>l</kbd> - Next product</li>
+        </ul>
+
+        <h3>Selection</h3>
+        <ul>
+          <li><kbd>Space</kbd> - Toggle select and advance</li>
+          <li><kbd>v</kbd> - Toggle range selection mode</li>
+          <li><kbd>d</kbd> - Toggle deselect mode</li>
+          <li><kbd>a</kbd> - Select all</li>
+          <li><kbd>u</kbd> - Deselect all</li>
+          <li><kbd>i</kbd> - Invert selection</li>
+        </ul>
+
+        <h3>Export</h3>
+        <ul>
+          <li><kbd>e</kbd> <kbd>e</kbd> - Export selected products</li>
+        </ul>
+
+        <h3>Other</h3>
+        <ul>
+          <li><kbd>r</kbd> - Refresh product list</li>
+          <li><kbd>Escape</kbd> - Cancel current mode</li>
+          <li><kbd>?</kbd> - Show help in console</li>
+        </ul>
+      </div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

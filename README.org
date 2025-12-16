@@ -1,0 +1,163 @@
+#+TITLE: Sophisticatedswan
+#+AUTHOR: Chrome Extension for Vim-Style Product Selection
+
+* Overview
+
+Sophisticatedswan is a Chrome extension that enables vim-style keyboard navigation for selecting multiple products on e-commerce websites. Navigate with =h/j/k/l=, select ranges with =v=, and batch export selections via clipboard or HTTP POST.
+
+* Quick Start
+
+#+begin_src bash
+# Install and build
+pnpm install
+pnpm run build
+
+# Load extension in Chrome:
+# 1. Open chrome://extensions
+# 2. Enable "Developer mode"
+# 3. Click "Load unpacked"
+# 4. Select the dist/ folder
+#+end_src
+
+* CLI Cheatsheet
+
+#+begin_src text
+# Navigation
+h, k          Previous product
+j, l          Next product
+
+# Selection
+Space         Toggle select + advance
+v             Range selection mode
+d             Deselect mode
+a             Select all
+u             Deselect all
+i             Invert selection
+
+# Export
+e e           Export selected (double-tap)
+
+# Other
+r             Refresh products (lazy-load)
+Escape        Cancel mode
+?             Help
+#+end_src
+
+* Features
+
+- Vim-style keyboard navigation (h/j/k/l)
+- Range selection with =v= key
+- Deselect mode with =d= key
+- Auto-refresh for lazy-loaded content
+- Batch export to clipboard and HTTP endpoint
+- Health check for export endpoint on page load
+- Visual feedback (cursor, selection outlines)
+
+* Export
+
+Press =e= twice to export selected products. Exports include:
+
+- *Clipboard*: Always copies JSON to clipboard
+- *HTTP POST*: Sends to configured endpoint (if enabled)
+
+** Batch Payload Structure
+
+#+begin_src json
+{
+  "products": [
+    {
+      "html": "<base64 encoded>",
+      "productUrl": "https://...",
+      "index": 0,
+      "hash": "<sha256>"
+    }
+  ],
+  "parentPageUrl": "https://...",
+  "site": "TARGET",
+  "count": 5,
+  "exportedAt": "2025-01-15T..."
+}
+#+end_src
+
+** Configure HTTP Endpoint
+
+1. Click the extension icon
+2. Enter your endpoint URL
+3. Check "Enable HTTP POST"
+4. Click Save
+
+* Console Commands
+
+#+begin_src javascript
+// Get batch payload
+await getSelectedProducts()
+
+// Get selection count
+getSelectedCount()
+
+// Get selected indices
+getSelectedIndices()
+
+// Export as JSON string
+await exportJSON()
+
+// Clear selections
+reset()
+
+// Re-run health check
+sophisticatedswanHealthCheck()
+
+// Manual re-init
+sophisticatedswanInit()
+#+end_src
+
+* Supported Sites
+
+- Target
+- Amazon
+- Whole Foods
+- Safeway
+- Walmart
+- QFC
+- Fred Meyer
+- H Mart
+- PCC Markets
+- Instacart
+- Grocery Outlet
+- Trader Joe's
+- Chef Store
+- Lams Seafood
+
+* Development
+
+#+begin_src bash
+# Run tests
+just test
+
+# Type check
+just typecheck
+
+# Watch mode
+just dev
+
+# Clean
+just teardown
+#+end_src
+
+* Architecture
+
+The extension follows SOLID principles:
+
+| Module            | Responsibility                    |
+|-------------------+-----------------------------------|
+| ProductSelector   | Main controller, key handling     |
+| CursorManager     | Navigation position               |
+| SelectionManager  | Selection state                   |
+| RangeSelector     | Range mode logic                  |
+| ExportManager     | Export mode, coordinates exports  |
+| PayloadBuilder    | Builds batch payload              |
+| ClipboardExporter | Clipboard export                  |
+| HttpExporter      | HTTP POST export                  |
+| HealthChecker     | Endpoint availability check       |
+
+Each module is under 150 lines with single responsibility.

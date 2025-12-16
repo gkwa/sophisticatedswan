@@ -1,0 +1,201 @@
+import type { SiteConfig, UrlExtractor } from "./types"
+
+interface StoreDefinition {
+  config: SiteConfig
+  extractor: UrlExtractor
+}
+
+function extractWithSelector(
+  card: Element,
+  selector: string,
+  baseUrl: string,
+  attr: "href" | "pathname" = "href",
+): string | null {
+  const link = card.querySelector<HTMLAnchorElement>(selector)
+  if (!link) return null
+  const value = attr === "pathname" ? link.pathname : link.getAttribute("href")
+  if (!value) return null
+  return `${baseUrl}${value}`
+}
+
+const stores: Record<string, StoreDefinition> = {
+  target: {
+    config: {
+      hostnames: ["www.target.com", "target.com"],
+      selector: '[data-test="@web/site-top-of-funnel/ProductCardWrapper"]',
+      label: "TARGET",
+    },
+    extractor: (card) =>
+      extractWithSelector(card, 'a[href*="/p/"]', "https://www.target.com", "pathname"),
+  },
+
+  wholefoods: {
+    config: {
+      hostnames: ["www.wholefoodsmarket.com", "wholefoodsmarket.com"],
+      selector: '.w-pie--product-tile, div:has(> a[data-csa-c-type="productTile"])',
+      label: "WHOLE FOODS",
+    },
+    extractor: (card) => {
+      const link = card.querySelector<HTMLAnchorElement>('a[href*="/product/"]')
+      return link?.href ?? null
+    },
+  },
+
+  amazon: {
+    config: {
+      hostnames: ["www.amazon.com", "amazon.com"],
+      selector: '[data-component-type="s-search-result"]',
+      label: "AMAZON",
+    },
+    extractor: (card) => {
+      const asin = (card as HTMLElement).dataset.asin
+      if (!asin) return null
+      return `https://www.amazon.com/dp/${asin}`
+    },
+  },
+
+  lamsseafood: {
+    config: {
+      hostnames: ["seattle.lamsseafood.com"],
+      selector: '[class*="ProductCardWrapper"]',
+      label: "LAMS SEAFOOD",
+    },
+    extractor: (card) => {
+      const title = card.querySelector('[class*="ProductTitle"]')?.textContent?.trim()
+      if (!title) return null
+      return `https://seattle.lamsseafood.com/search?filter%5Betext%5D=${btoa(title)}&filter%5Bwidget%5D=1`
+    },
+  },
+
+  safeway: {
+    config: {
+      hostnames: ["www.safeway.com", "safeway.com"],
+      selector: 'product-item-al-v2[data-qa="prd-itm"]',
+      label: "SAFEWAY",
+    },
+    extractor: (card) => {
+      const link = card.querySelector<HTMLAnchorElement>('a[href*="/shop/product-details"]')
+      if (link) return `https://www.safeway.com${link.getAttribute("href")}`
+
+      const bpn = card.querySelector("[data-bpn]")?.getAttribute("data-bpn")
+      if (!bpn) return null
+      return `https://www.safeway.com/shop/product-details.${bpn}.html`
+    },
+  },
+
+  qfc: {
+    config: {
+      hostnames: ["www.qfc.com", "qfc.com"],
+      selector: '[data-testid="auto-grid-cell"] .ProductCard',
+      label: "QFC",
+      dismissibleMessages: [
+        {
+          name: "global-alert",
+          selector: '[data-testid="kds-GlobalMessage-closeButton"]',
+        },
+      ],
+    },
+    extractor: (card) => extractWithSelector(card, 'a[href*="/p/"]', "https://www.qfc.com"),
+  },
+
+  fredmeyer: {
+    config: {
+      hostnames: ["www.fredmeyer.com", "fredmeyer.com"],
+      selector: '[data-testid="auto-grid-cell"] .ProductCard',
+      label: "FRED MEYER",
+      dismissibleMessages: [
+        {
+          name: "global-alert",
+          selector: '[data-testid="kds-GlobalMessage-closeButton"]',
+        },
+      ],
+    },
+    extractor: (card) => extractWithSelector(card, 'a[href*="/p/"]', "https://www.fredmeyer.com"),
+  },
+
+  hmart: {
+    config: {
+      hostnames: ["www.hmart.com", "hmart.com"],
+      selector: '[class*="galleryItem"]',
+      label: "HMART",
+    },
+    extractor: (card) => extractWithSelector(card, 'a[href*="/p"]', "https://www.hmart.com"),
+  },
+
+  instacart: {
+    config: {
+      hostnames: ["www.instacart.com", "instacart.com"],
+      selector: '[role="group"][aria-label*="product card"]',
+      label: "INSTACART",
+      subStores: [
+        { pathPattern: "/store/pcc-community-markets", label: "PCC" },
+        { pathPattern: "/pcc-community-markets", label: "PCC" },
+        { pathPattern: "/store/grocery-outlet", label: "GROCERY OUTLET" },
+        { pathPattern: "/grocery-outlet", label: "GROCERY OUTLET" },
+        { pathPattern: "/store/central-coop", label: "CENTRAL COOP" },
+        { pathPattern: "/central-coop", label: "CENTRAL COOP" },
+        { pathPattern: "/store/uwajimaya", label: "UWAJIMAYA" },
+        { pathPattern: "/uwajimaya", label: "UWAJIMAYA" },
+      ],
+    },
+    extractor: (card) => {
+      const link = card.querySelector<HTMLAnchorElement>('a[href*="/products/"]')
+      if (!link) return null
+      const href = link.getAttribute("href")
+      if (!href) return null
+      return `https://www.instacart.com${href}`
+    },
+  },
+
+  traderjoes: {
+    config: {
+      hostnames: ["www.traderjoes.com", "traderjoes.com"],
+      selector: 'article[class*="SearchResultCard_searchResultCard"]',
+      label: "TRADER JOES",
+    },
+    extractor: (card) =>
+      extractWithSelector(card, 'a[href*="/home/products/pdp/"]', "https://www.traderjoes.com"),
+  },
+
+  walmart: {
+    config: {
+      hostnames: ["www.walmart.com", "walmart.com"],
+      selector: '[role="group"][data-item-id]',
+      label: "WALMART",
+    },
+    extractor: (card) => {
+      const link = card.querySelector<HTMLAnchorElement>("a[link-identifier]")
+      if (!link) return null
+      const href = link.getAttribute("href")
+      if (!href) return null
+
+      const rdMatch = href.match(/[?&]rd=([^&]+)/)
+      if (rdMatch) return decodeURIComponent(rdMatch[1]).split("?")[0]
+
+      if (href.includes("/ip/")) {
+        const cleanUrl = href.split("?")[0]
+        return cleanUrl.startsWith("/") ? `https://www.walmart.com${cleanUrl}` : cleanUrl
+      }
+
+      return null
+    },
+  },
+
+  chefstore: {
+    config: {
+      hostnames: ["www.chefstore.com", "chefstore.com"],
+      selector: ".product-tile[data-tile]",
+      label: "CHEF STORE",
+    },
+    extractor: (card) =>
+      extractWithSelector(card, 'a.product-tile-link[href*="/p/"]', "https://www.chefstore.com"),
+  },
+}
+
+export const siteConfigs: Record<string, SiteConfig> = Object.fromEntries(
+  Object.entries(stores).map(([key, { config }]) => [key, config]),
+)
+
+export const urlExtractors: Record<string, UrlExtractor> = Object.fromEntries(
+  Object.entries(stores).map(([key, { extractor }]) => [key, extractor]),
+)

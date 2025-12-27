@@ -128,6 +128,8 @@ const stores: Record<string, StoreDefinition> = {
       selector: '[role="group"][aria-label*="product card"]',
       label: "INSTACART",
       subStores: [
+        { pathPattern: "/store/costco", label: "COSTCO" },
+        { pathPattern: "/costco", label: "COSTCO" },
         { pathPattern: "/store/pcc-community-markets", label: "PCC" },
         { pathPattern: "/pcc-community-markets", label: "PCC" },
         { pathPattern: "/store/grocery-outlet", label: "GROCERY OUTLET" },

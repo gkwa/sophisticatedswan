@@ -192,6 +192,22 @@ const stores: Record<string, StoreDefinition> = {
     extractor: (card) =>
       extractWithSelector(card, 'a.product-tile-link[href*="/p/"]', "https://www.chefstore.com"),
   },
+  meijer: {
+    config: {
+      hostnames: ["www.meijer.com", "meijer.com"],
+      selector: "article.product-tile",
+      label: "MEIJER",
+    },
+    extractor: (card) => {
+      const link = card.querySelector<HTMLAnchorElement>('a[href*="/shopping/product/"]')
+      if (!link) return null
+      const href = link.getAttribute("href")
+      if (!href) return null
+      // Clean URL by removing query parameters
+      const cleanUrl = href.split("?")[0]
+      return cleanUrl.startsWith("http") ? cleanUrl : `https://www.meijer.com${cleanUrl}`
+    },
+  },
 }
 
 export const siteConfigs: Record<string, SiteConfig> = Object.fromEntries(

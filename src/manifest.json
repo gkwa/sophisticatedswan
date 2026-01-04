@@ -10,7 +10,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["*://*.target.com/*", "*://*.wholefoodsmarket.com/*", "*://*.amazon.com/*", "*://seattle.lamsseafood.com/*", "*://*.safeway.com/*", "*://*.qfc.com/*", "*://*.fredmeyer.com/*", "*://*.hmart.com/*", "*://*.instacart.com/*", "*://*.traderjoes.com/*", "*://*.walmart.com/*", "*://*.chefstore.com/*"],
+      "matches": ["*://*.target.com/*", "*://*.wholefoodsmarket.com/*", "*://*.amazon.com/*", "*://seattle.lamsseafood.com/*", "*://*.safeway.com/*", "*://*.qfc.com/*", "*://*.fredmeyer.com/*", "*://*.hmart.com/*", "*://*.instacart.com/*", "*://*.traderjoes.com/*", "*://*.walmart.com/*", "*://*.chefstore.com/*", "*://*.meijer.com/*"],
       "js": ["content.js"],
       "run_at": "document_idle"
     }

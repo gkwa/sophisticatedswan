@@ -65,7 +65,24 @@ function handleGlobalKeyPress(e: KeyboardEvent): void {
     return
   }
 
-  const commandKeys = ["h", "j", "k", "l", " ", "v", "d", "a", "u", "i", "e", "?", "Escape", "r", "q"]
+  const commandKeys = [
+    "h",
+    "j",
+    "k",
+    "l",
+    " ",
+    "v",
+    "d",
+    "a",
+    "u",
+    "i",
+    "e",
+    "?",
+    "Escape",
+    "r",
+    "q",
+    "x",
+  ]
   if (!commandKeys.includes(e.key)) {
     return
   }

@@ -37,12 +37,12 @@ export class ExportManager {
     }
   }
 
-  async executeExport(payload: BatchPayload): Promise<void> {
+  async executeExport(payload: BatchPayload): Promise<boolean> {
     this.cancelExportMode()
 
     if (payload.count === 0) {
       showNotification("No products selected", { type: "error", duration: 2000 })
-      return
+      return false
     }
 
     const settings = await getSettings()
@@ -71,5 +71,8 @@ export class ExportManager {
       type: primaryResult.success ? "success" : "error",
       duration: 3000,
     })
+
+    // Return overall success - all attempted exports must succeed
+    return results.every((r) => r.success)
   }
 }

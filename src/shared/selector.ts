@@ -162,6 +162,9 @@ export class ProductSelector {
       case "q":
         this.handleQuickExport()
         return true
+      case "x":
+        this.handleQuickExportAndClose()
+        return true
       case "Escape":
         return this.handleEscape()
       case "?":
@@ -273,8 +276,32 @@ export class ProductSelector {
     await this.handleExport()
   }
 
+  private async handleQuickExportAndClose(): Promise<void> {
+    // Select all products first
+    this.refreshProducts()
+    this.selectionManager.selectAll(this.products.length)
+    this.updateState()
+
+    // Export and check result
+    const success = await this.handleExportWithResult()
+
+    if (success) {
+      console.log("[Sophisticatedswan] Export successful, closing tab...")
+      // Small delay to let user see the success notification
+      setTimeout(() => {
+        this.closeCurrentTab()
+      }, 500)
+    } else {
+      console.log("[Sophisticatedswan] Export failed, keeping tab open")
+    }
+  }
+
   private async handleExport(): Promise<void> {
-    if (!this.extractor) return
+    await this.handleExportWithResult()
+  }
+
+  private async handleExportWithResult(): Promise<boolean> {
+    if (!this.extractor) return false
 
     const selectedIndices = this.selectionManager.getSelected()
     const payload = await buildBatchPayload(
@@ -284,7 +311,11 @@ export class ProductSelector {
       this.siteLabel,
     )
 
-    await this.exportManager.executeExport(payload)
+    return await this.exportManager.executeExport(payload)
+  }
+
+  private closeCurrentTab(): void {
+    chrome.runtime.sendMessage({ type: "closeTab" })
   }
 
   private handleEscape(): boolean {
@@ -372,6 +403,7 @@ Selection:
 Export:
   e, e          Export selected products (double-tap)
   q             Quick export (select all + export)
+  x             Quick export and close tab (select all + export + close)
 
 Other:
   r             Refresh product list (lazy-loaded items)

@@ -3,10 +3,13 @@
   "name": "Sophisticatedswan",
   "version": "1.0.0",
   "description": "Vim-style keyboard navigation for multi-product selection",
-  "permissions": ["storage"],
+  "permissions": ["storage", "tabs"],
   "action": {
     "default_popup": "popup.html",
     "default_title": "Sophisticatedswan Help"
+  },
+  "background": {
+    "service_worker": "background.js"
   },
   "content_scripts": [
     {

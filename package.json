@@ -5,9 +5,10 @@
   "description": "Chrome extension for vim-style multi-product selection",
   "scripts": {
     "build": "shx rm -rf dist && shx mkdir -p dist && pnpm run build:all && pnpm run copy:assets",
-    "build:all": "pnpm run build:content && pnpm run build:popup",
+    "build:all": "pnpm run build:content && pnpm run build:popup && pnpm run build:background",
     "build:content": "vite build --config vite.content.config.ts",
     "build:popup": "vite build --config vite.popup.config.ts",
+    "build:background": "vite build --config vite.background.config.ts",
     "copy:assets": "shx cp src/manifest.json src/popup/popup.html src/popup/popup.css dist/",
     "dev": "pnpm run build && pnpm run build:content -- --watch"
   },

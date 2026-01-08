@@ -1,25 +1,40 @@
 import { getSettings, saveSettings, DEFAULT_SETTINGS } from "@shared/settings"
 
 const endpointInput = document.getElementById("endpoint") as HTMLInputElement
-const enabledCheckbox = document.getElementById("enabled") as HTMLInputElement
+const httpEnabledCheckbox = document.getElementById("httpEnabled") as HTMLInputElement
+const clipboardEnabledCheckbox = document.getElementById("clipboardEnabled") as HTMLInputElement
 const saveButton = document.getElementById("save") as HTMLButtonElement
 const statusDiv = document.getElementById("status") as HTMLDivElement
 
 async function loadSettings(): Promise<void> {
   const settings = await getSettings()
   endpointInput.value = settings.endpoint
-  enabledCheckbox.checked = settings.httpEnabled
+  httpEnabledCheckbox.checked = settings.httpEnabled
+  clipboardEnabledCheckbox.checked = settings.clipboardEnabled
 }
 
 async function handleSave(): Promise<void> {
   const endpoint = endpointInput.value.trim() || DEFAULT_SETTINGS.endpoint
-  const httpEnabled = enabledCheckbox.checked
+  const httpEnabled = httpEnabledCheckbox.checked
+  const clipboardEnabled = clipboardEnabledCheckbox.checked
 
-  await saveSettings({ endpoint, httpEnabled })
+  // Warn if both are disabled
+  if (!httpEnabled && !clipboardEnabled) {
+    statusDiv.textContent = "Warning: No export methods enabled!"
+    statusDiv.style.color = "#cc0000"
+    setTimeout(() => {
+      statusDiv.textContent = ""
+      statusDiv.style.color = ""
+    }, 3000)
+  }
+
+  await saveSettings({ endpoint, httpEnabled, clipboardEnabled })
 
   statusDiv.textContent = "Saved!"
+  statusDiv.style.color = "#00cc00"
   setTimeout(() => {
     statusDiv.textContent = ""
+    statusDiv.style.color = ""
   }, 2000)
 }
 

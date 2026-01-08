@@ -8,6 +8,7 @@ import { DeselectHandler } from "./deselect-handler"
 import { NavigationHandler } from "./navigation-handler"
 import { ExportManager } from "./export-manager"
 import { buildBatchPayload } from "./payload-builder"
+import { showNotification } from "./notification"
 import {
   injectStyles,
   updateVisuals,
@@ -165,6 +166,9 @@ export class ProductSelector {
       case "x":
         this.handleQuickExportAndClose()
         return true
+      case "z":
+        this.handleProcessAllTabs()
+        return true
       case "Escape":
         return this.handleEscape()
       case "?":
@@ -277,6 +281,14 @@ export class ProductSelector {
   }
 
   private async handleQuickExportAndClose(): Promise<void> {
+    const success = await this.performQuickExportAndClose()
+    if (!success) {
+      console.log("[Sophisticatedswan] Export failed, keeping tab open")
+    }
+  }
+
+  // Public method for external callers (background script)
+  async performQuickExportAndClose(): Promise<boolean> {
     // Select all products first
     this.refreshProducts()
     this.selectionManager.selectAll(this.products.length)
@@ -291,9 +303,59 @@ export class ProductSelector {
       setTimeout(() => {
         this.closeCurrentTab()
       }, 500)
-    } else {
-      console.log("[Sophisticatedswan] Export failed, keeping tab open")
+      return true
     }
+
+    return false
+  }
+
+  private async handleProcessAllTabs(): Promise<void> {
+    console.log("[Sophisticatedswan] Processing all registered tabs...")
+
+    // First get the count of other tabs to process
+    const tabsResponse = await chrome.runtime.sendMessage({ type: "getRegisteredTabs" })
+    const otherTabCount = tabsResponse?.tabs?.length ?? 0
+
+    // Total = other tabs + this tab
+    const totalTabs = otherTabCount + 1
+
+    showNotification(`Processing ${totalTabs} tabs...`, { type: "success", duration: 2000 })
+
+    let successCount = 0
+    let failCount = 0
+
+    // Process other tabs first (if any)
+    if (otherTabCount > 0) {
+      const response = await chrome.runtime.sendMessage({ type: "processAllTabs" })
+
+      if (response?.success) {
+        const results = response.results as Array<{ tabId: number; success: boolean }>
+        successCount = results.filter((r) => r.success).length
+        failCount = results.filter((r) => !r.success).length
+      } else {
+        failCount = otherTabCount
+      }
+    }
+
+    // Now process the current tab (where z was pressed)
+    console.log("[Sophisticatedswan] Processing current tab...")
+    const currentTabSuccess = await this.performQuickExportAndClose()
+
+    if (currentTabSuccess) {
+      successCount++
+    } else {
+      failCount++
+      // Show final results since we're not closing
+      if (failCount === 0) {
+        showNotification(`✓ Processed ${successCount} tabs`, { type: "success", duration: 3000 })
+      } else {
+        showNotification(`Processed ${successCount} tabs, ${failCount} failed`, {
+          type: "error",
+          duration: 3000,
+        })
+      }
+    }
+    // If currentTabSuccess is true, the tab will close and we don't need to show notification
   }
 
   private async handleExport(): Promise<void> {
@@ -404,6 +466,7 @@ Export:
   e, e          Export selected products (double-tap)
   q             Quick export (select all + export)
   x             Quick export and close tab (select all + export + close)
+  z             Process all tabs (export + close all grocery tabs)
 
 Other:
   r             Refresh product list (lazy-loaded items)

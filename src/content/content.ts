@@ -22,6 +22,25 @@ if (siteConfig) {
 // Health check on load
 checkEndpointHealth().then(logHealthStatus)
 
+// Register this tab with the background script
+chrome.runtime
+  .sendMessage({ type: "registerTab" })
+  .then((response) => {
+    if (response?.success) {
+      console.log(`[Sophisticatedswan] Registered as tab ${response.tabId}`)
+    }
+  })
+  .catch((error) => {
+    console.error("[Sophisticatedswan] Failed to register tab:", error)
+  })
+
+// Unregister when page unloads
+window.addEventListener("beforeunload", () => {
+  chrome.runtime.sendMessage({ type: "unregisterTab" }).catch(() => {
+    // Ignore errors during unload
+  })
+})
+
 let selectorInstance: ProductSelector | null = null
 let initialized = false
 let lastUrl = window.location.href
@@ -82,6 +101,7 @@ function handleGlobalKeyPress(e: KeyboardEvent): void {
     "r",
     "q",
     "x",
+    "z",
   ]
   if (!commandKeys.includes(e.key)) {
     return
@@ -102,6 +122,38 @@ function handleGlobalKeyPress(e: KeyboardEvent): void {
     console.log("[Sophisticatedswan] ✓ Ready - navigation enabled")
   }
 }
+
+// Listen for messages from background to trigger export
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message.type === "performQuickExportAndClose") {
+    console.log("[Sophisticatedswan] Received request to perform quick export and close")
+
+    // Initialize if needed
+    if (!initialized) {
+      const success = initialize()
+      if (!success) {
+        sendResponse({ success: false, error: "No products found" })
+        return false
+      }
+    }
+
+    if (selectorInstance) {
+      selectorInstance
+        .performQuickExportAndClose()
+        .then((success) => {
+          sendResponse({ success })
+        })
+        .catch((error) => {
+          sendResponse({ success: false, error: error.message })
+        })
+      return true // Keep channel open for async response
+    } else {
+      sendResponse({ success: false, error: "Selector not initialized" })
+      return false
+    }
+  }
+  return false
+})
 
 // Also check URL on popstate (back/forward navigation)
 window.addEventListener("popstate", () => {

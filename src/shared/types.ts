@@ -58,9 +58,11 @@ export interface ExportResult {
 export interface Settings {
   endpoint: string
   httpEnabled: boolean
+  clipboardEnabled: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   endpoint: "http://127.0.0.1:8000/products",
   httpEnabled: false,
+  clipboardEnabled: true,
 }

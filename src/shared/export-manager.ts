@@ -48,9 +48,20 @@ export class ExportManager {
     const settings = await getSettings()
     const results: ExportResult[] = []
 
-    // Always export to clipboard
-    const clipboardExporter = this.exporters.find((e) => e.name === "clipboard")!
-    results.push(await clipboardExporter.export(payload))
+    // Check that at least one export method is enabled
+    if (!settings.clipboardEnabled && !settings.httpEnabled) {
+      showNotification("No export methods enabled - check settings", {
+        type: "error",
+        duration: 3000,
+      })
+      return false
+    }
+
+    // Export to clipboard if enabled
+    if (settings.clipboardEnabled) {
+      const clipboardExporter = this.exporters.find((e) => e.name === "clipboard")!
+      results.push(await clipboardExporter.export(payload))
+    }
 
     // Export to HTTP if enabled
     if (settings.httpEnabled) {
@@ -58,11 +69,12 @@ export class ExportManager {
       results.push(await httpExporter.export(payload))
     }
 
-    // Log to console
+    // Log to console (always)
     const consoleExporter = this.exporters.find((e) => e.name === "console")!
     await consoleExporter.export(payload)
 
     // Show notification for primary result
+    // Prefer HTTP result if enabled, otherwise clipboard
     const primaryResult = settings.httpEnabled
       ? results.find((r) => r.message.includes("POST")) || results[0]
       : results[0]

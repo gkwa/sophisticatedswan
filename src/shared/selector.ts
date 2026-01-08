@@ -159,6 +159,9 @@ export class ProductSelector {
         return this.handleInvert()
       case "e":
         return this.handleExportMode()
+      case "q":
+        this.handleQuickExport()
+        return true
       case "Escape":
         return this.handleEscape()
       case "?":
@@ -260,8 +263,18 @@ export class ProductSelector {
     return true
   }
 
-  private async handleExport(): Promise<boolean> {
-    if (!this.extractor) return false
+  private async handleQuickExport(): Promise<void> {
+    // Select all products first
+    this.refreshProducts()
+    this.selectionManager.selectAll(this.products.length)
+    this.updateState()
+
+    // Then immediately export
+    await this.handleExport()
+  }
+
+  private async handleExport(): Promise<void> {
+    if (!this.extractor) return
 
     const selectedIndices = this.selectionManager.getSelected()
     const payload = await buildBatchPayload(
@@ -272,7 +285,6 @@ export class ProductSelector {
     )
 
     await this.exportManager.executeExport(payload)
-    return true
   }
 
   private handleEscape(): boolean {
@@ -359,6 +371,7 @@ Selection:
 
 Export:
   e, e          Export selected products (double-tap)
+  q             Quick export (select all + export)
 
 Other:
   r             Refresh product list (lazy-loaded items)

@@ -125,7 +125,7 @@ const stores: Record<string, StoreDefinition> = {
   instacart: {
     config: {
       hostnames: ["www.instacart.com", "instacart.com"],
-      selector: '[role="group"][aria-label*="product card"]',
+      selector: '[role="group"]:has(a[href*="/products/"])',
       label: "INSTACART",
       subStores: [
         { pathPattern: "/store/costco", label: "COSTCO" },

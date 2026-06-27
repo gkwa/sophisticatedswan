@@ -62,7 +62,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  endpoint: "http://127.0.0.1:8000/products",
+  endpoint: "http://127.0.0.1:58850/products",
   httpEnabled: false,
   clipboardEnabled: true,
 }

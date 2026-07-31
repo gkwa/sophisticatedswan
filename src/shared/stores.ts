@@ -22,11 +22,16 @@ const stores: Record<string, StoreDefinition> = {
   target: {
     config: {
       hostnames: ["www.target.com", "target.com"],
-      selector: '[data-test="ListingPageProductListing"]',
+      selector: '[data-test$="ProductCardWrapper"]:has(a[data-test="@web/ProductCard/title"])',
       label: "TARGET",
     },
     extractor: (card) =>
-      extractWithSelector(card, 'a[data-test="assets"]', "https://www.target.com", "pathname"),
+      extractWithSelector(
+        card,
+        'a[data-test="@web/ProductCard/title"]',
+        "https://www.target.com",
+        "pathname",
+      ),
   },
 
   wholefoods: {

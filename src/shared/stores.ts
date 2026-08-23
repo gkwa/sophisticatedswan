@@ -22,10 +22,14 @@ const stores: Record<string, StoreDefinition> = {
   target: {
     config: {
       hostnames: ["www.target.com", "target.com"],
-      selector: '[data-test$="ProductCardWrapper"]:has(a[data-test="@web/ProductCard/title"])',
+      // Target is rolling out a CDUI listing layout; match both it and the
+      // legacy ProductCardWrapper layout in case the rollout is partial.
+      selector:
+        '[data-test$="ProductCardWrapper"]:has(a[data-test="@web/ProductCard/title"]), [data-test="ListingPageProductListing"]:has(a[href^="/p/"])',
       label: "TARGET",
     },
     extractor: (card) =>
+      extractWithSelector(card, 'a[data-test="content"]', "https://www.target.com", "pathname") ??
       extractWithSelector(
         card,
         'a[data-test="@web/ProductCard/title"]',

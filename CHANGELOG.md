@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-08-23
+
+Restored Target capture again after Target reverted to the CDUI listing layout.
+
+- The `ProductCardWrapper` layout adopted on 2026-07-30 is gone: both `[data-test$="ProductCardWrapper"]` and `a[data-test="@web/ProductCard/title"]` matched 0 elements, so Target silently vanished from capture sessions once more
+- Search results are back to `data-test="ListingPageProductListing"` inside `ListingPageProductGrid`, with the product URL on `a[data-test="content"]` (the pre-July `a[data-test="assets"]` anchor also exists but `content` carries the title text too)
+- Target has now flipped between these two layouts within a month, so the selector matches both: the legacy `ProductCardWrapper:has(title link)` clause and `ListingPageProductListing:has(a[href^="/p/"])`, and the extractor tries `a[data-test="content"]` before falling back to the title anchor
+- The `:has(a[href^="/p/"])` clause keeps the recommendation carousels out: those now render as `productCardVariantMini` outside the grid
+- Verified live against `target.com/s?searchTerm=eight+o%27clock+coffee`: old selectors matched 0 elements, the combined selector matched 4 cards with 0 null product URLs and no carousel leakage
+
 ## 2026-07-30
 
 Restored Target capture after Target rewrote its listing markup.

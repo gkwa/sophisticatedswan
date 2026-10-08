@@ -1,19 +1,18 @@
-// Registry of tabs where Sophisticatedswan is active
-const activeGroceryTabs = new Map<number, { url: string; registered: number }>()
+import { isRegistered, listTabsExcept, registerTab, unregisterTab } from "./tab-registry"
 
 // Clean up when tabs are closed
-chrome.tabs.onRemoved.addListener((tabId) => {
-  if (activeGroceryTabs.has(tabId)) {
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  if (await isRegistered(tabId)) {
     console.log(`[Sophisticatedswan] Tab ${tabId} closed, removing from registry`)
-    activeGroceryTabs.delete(tabId)
+    await unregisterTab(tabId)
   }
 })
 
 // Clean up when tabs navigate away from grocery sites
-chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-  if (changeInfo.url && activeGroceryTabs.has(tabId)) {
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
+  if (changeInfo.url && (await isRegistered(tabId))) {
     // Tab URL changed - content script will re-register if still a grocery site
-    activeGroceryTabs.delete(tabId)
+    await unregisterTab(tabId)
   }
 })
 
@@ -21,26 +20,24 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const tabId = sender.tab?.id
 
   if (message.type === "registerTab") {
-    if (tabId) {
-      activeGroceryTabs.set(tabId, {
-        url: sender.tab?.url || "",
-        registered: Date.now(),
-      })
-      console.log(`[Sophisticatedswan] Registered tab ${tabId} (${activeGroceryTabs.size} total)`)
+    if (!tabId) return false
+    registerTab(tabId, sender.tab?.url || "").then((total) => {
+      console.log(`[Sophisticatedswan] Registered tab ${tabId} (${total} total)`)
       sendResponse({ success: true, tabId })
-    }
-    return false
+    })
+    return true
   }
 
   if (message.type === "unregisterTab") {
-    if (tabId) {
-      activeGroceryTabs.delete(tabId)
-      console.log(
-        `[Sophisticatedswan] Unregistered tab ${tabId} (${activeGroceryTabs.size} remaining)`,
-      )
+    if (!tabId) {
+      sendResponse({ success: true })
+      return false
     }
-    sendResponse({ success: true })
-    return false
+    unregisterTab(tabId).then((remaining) => {
+      console.log(`[Sophisticatedswan] Unregistered tab ${tabId} (${remaining} remaining)`)
+      sendResponse({ success: true })
+    })
+    return true
   }
 
   if (message.type === "getTabId") {
@@ -55,9 +52,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return false
     }
 
-    activeGroceryTabs.delete(targetTabId)
-    chrome.tabs
-      .remove(targetTabId)
+    unregisterTab(targetTabId)
+      .then(() => chrome.tabs.remove(targetTabId))
       .then(() => {
         sendResponse({ success: true })
       })
@@ -70,24 +66,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === "getRegisteredTabs") {
     // Return all registered tabs except the requesting tab
-    const tabs = Array.from(activeGroceryTabs.entries())
-      .filter(([id]) => id !== tabId)
-      .map(([id, info]) => ({ tabId: id, url: info.url }))
-
-    console.log(`[Sophisticatedswan] Returning ${tabs.length} registered tabs`)
-    sendResponse({ tabs })
-    return false
+    listTabsExcept(tabId).then((tabs) => {
+      console.log(`[Sophisticatedswan] Returning ${tabs.length} registered tabs`)
+      sendResponse({ tabs })
+    })
+    return true
   }
 
   if (message.type === "processAllTabs") {
-    // Get all registered tabs except the current one
-    const tabsToProcess = Array.from(activeGroceryTabs.entries())
-      .filter(([id]) => id !== tabId)
-      .map(([id, info]) => ({ tabId: id, url: info.url }))
-
-    console.log(`[Sophisticatedswan] Processing ${tabsToProcess.length} tabs`)
-
-    processTabsSequentially(tabsToProcess)
+    // Process all registered tabs except the current one
+    listTabsExcept(tabId)
+      .then((tabsToProcess) => {
+        console.log(`[Sophisticatedswan] Processing ${tabsToProcess.length} tabs`)
+        return processTabsSequentially(tabsToProcess)
+      })
       .then((results) => {
         sendResponse({ success: true, results })
       })

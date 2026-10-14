@@ -204,7 +204,7 @@ const stores: Record<string, StoreDefinition> = {
   meijer: {
     config: {
       hostnames: ["www.meijer.com", "meijer.com"],
-      selector: "article.product-tile",
+      selector: 'article[data-testid="product-card"]',
       label: "MEIJER",
     },
     extractor: (card) => {

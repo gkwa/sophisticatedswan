@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-02
+
+Restored QFC and Fred Meyer capture after the Kroger search page dropped the `ProductCard` class.
+
+- `[data-testid="auto-grid-cell"] .ProductCard` matched 0 elements on both sites, so they silently vanished from capture sessions
+- Each grid cell now holds a `div[data-testid="default-product-card-N"]`, with ad tiles marked `data-testid="NonProductCard"`
+- The selector now matches `[data-testid^="default-product-card-"]` inside the grid cell and keeps the legacy `.ProductCard` clause in case the rollout is partial
+- The extractor is unchanged because every new card still carries one `a[href*="/p/"]`
+- Verified live against `qfc.com/search?query=fenugreek%20seeds`: 29 cells, 28 product cards (the ad tile excluded), 28 with a product link, none nested
+- Verified live against `fredmeyer.com/search?query=fenugreek%20seeds`: 29 cells, 29 product cards, 29 with a product link
+
 ## 2026-08-23
 
 Restored Target capture again after Target reverted to the CDUI listing layout.

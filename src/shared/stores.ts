@@ -95,7 +95,7 @@ const stores: Record<string, StoreDefinition> = {
   qfc: {
     config: {
       hostnames: ["www.qfc.com", "qfc.com"],
-      selector: '[data-testid="auto-grid-cell"] .ProductCard',
+      selector: '[data-testid="auto-grid-cell"] [data-testid^="default-product-card-"], [data-testid="auto-grid-cell"] .ProductCard',
       label: "QFC",
       dismissibleMessages: [
         {
@@ -110,7 +110,7 @@ const stores: Record<string, StoreDefinition> = {
   fredmeyer: {
     config: {
       hostnames: ["www.fredmeyer.com", "fredmeyer.com"],
-      selector: '[data-testid="auto-grid-cell"] .ProductCard',
+      selector: '[data-testid="auto-grid-cell"] [data-testid^="default-product-card-"], [data-testid="auto-grid-cell"] .ProductCard',
       label: "FRED MEYER",
       dismissibleMessages: [
         {

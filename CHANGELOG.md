@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-24
+
+Added Selefina product capture.
+
+- Cards are `.productIndexParent`, which includes out of stock items and purchasable recipe samplers
+- The product URL drops the `searchTerm` query string
+
 ## 2026-11-02
 
 Restored QFC and Fred Meyer capture after the Kroger search page dropped the `ProductCard` class.

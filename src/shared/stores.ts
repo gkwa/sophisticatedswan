@@ -201,6 +201,19 @@ const stores: Record<string, StoreDefinition> = {
     extractor: (card) =>
       extractWithSelector(card, 'a.product-tile-link[href*="/p/"]', "https://www.chefstore.com"),
   },
+  selefina: {
+    config: {
+      hostnames: ["www.selefina.com", "selefina.com"],
+      // Out of stock items have no cart button, so don't filter on it.
+      selector: ".productIndexParent",
+      label: "SELEFINA",
+    },
+    extractor: (card) => {
+      // The product link comes first; drop its tracking query string.
+      const link = card.querySelector<HTMLAnchorElement>('a[href*=".html"]')
+      return link ? `${link.origin}${link.pathname}` : null
+    },
+  },
   meijer: {
     config: {
       hostnames: ["www.meijer.com", "meijer.com"],
